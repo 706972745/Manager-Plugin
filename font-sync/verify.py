@@ -186,9 +186,30 @@ def start():
             "ok": True,
             "userCode": _state["user_code"],
             "verificationUri": _state["verification_uri"],
+            # 带 `?user_code=` 的完整地址：浏览器打开时 GitHub 直接把码填好，
+            # 用户只需点 Continue → Authorize（`gh` CLI 用的就是这个口径）。
+            # 手抄那条路仍然留着：面板照样把码显示出来。
+            "verificationUriComplete": device_link(_state["verification_uri"], _state["user_code"]),
             "expiresIn": int(r.get("expires_in") or 900),
             "interval": _state["interval"],
         }
+
+
+def device_link(uri, user_code):
+    """把设备码拼进验证页地址：`.../device?user_code=ABCD-1234`。
+
+    为什么需要这一条：手抄 8 位码是整条登录链路里最容易放弃的一步。
+    GitHub 的验证页认 `user_code` 查询参数并自动填入（`gh` CLI 就是这么做的），
+    所以我们把「打开链接」和「填码」合成一步，用户只剩两次点击。
+    """
+    from urllib.parse import quote
+
+    base = (uri or "https://github.com/login/device").strip()
+    code = str(user_code or "").strip()
+    if not code:
+        return base
+    sep = "&" if "?" in base else "?"
+    return f"{base}{sep}user_code={quote(code)}"
 
 
 def probe(cid=None):

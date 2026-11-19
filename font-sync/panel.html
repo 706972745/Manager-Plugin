@@ -1961,10 +1961,15 @@
       return;
     }
     $('verifyCode').textContent = r.userCode || '';
-    $('verifyLink').href = r.verificationUri || 'https://github.com/login/device';
+    // 链接里带 ?user_code= ：浏览器打开时 GitHub 自己把码填好，用户只剩
+    // 「Continue → Authorize」两下。没有这个字段（老版本插件/主程序）就退回手抄。
+    const link = r.verificationUriComplete || r.verificationUri || 'https://github.com/login/device';
+    $('verifyLink').href = link;
     $('verifySteps').style.display = 'block';
     $('verifyStatus').textContent = '等待你在 GitHub 上确认…';
-    try { window.open($('verifyLink').href, '_blank', 'noopener'); } catch (e) {}
+    // 顺手把码放进剪贴板：换浏览器 / 链接被拦时直接粘贴，不用回头再抄一遍
+    try { void navigator.clipboard.writeText(r.userCode || ''); } catch (e) {}
+    try { window.open(link, '_blank', 'noopener'); } catch (e) {}
     void pollVerify(r.interval || 5);
   }
   function ensureVerify() {
