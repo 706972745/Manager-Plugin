@@ -470,9 +470,13 @@ def self_check():
     log(f"设备号：{state['deviceId']}；账本记录 {len(all_fams)} 个族；"
         f"待删旧 asset {len(state.get('pendingDeletes') or [])} 个")
     if not store.configured():
-        # 首次使用：只在真的动手时才弹面板，启动时给一句提示就够了
-        toast("还没设置 GitHub 库：右键本插件 →「设置 GitHub 库…」（有权限说明和教程）")
-        log("提示：设置面板在浏览器里打开；两步就够 —— 粘令牌、选一个私有库")
+        # 0.9.5：这里**只记日志，不 toast**。
+        # self_check 跑在 init（插件进程刚起来）时，而主程序启动时为了挂右键菜单
+        # 会把所有插件拉起来一次 —— 于是每次开软件，右上角都弹一条「还没设置
+        # GitHub 库」，还正好压在顶栏按钮上（用户 2026-11-19 截图报的就是这个）。
+        # 首次使用的引导该发生在**用户自己点开这个插件**的那一刻：设置面板头部的
+        # 状态胶囊会显示「还没配置」，第 1 张卡就是建令牌的完整步骤。
+        log("未配置：还没设置 GitHub 库 —— 用户点开本插件后按面板第 1 步配置即可")
     return {"configured": store.configured(), "login": login}
 
 
