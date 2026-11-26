@@ -9,6 +9,35 @@
 自动生成（见 `.github/workflows/plugin-release.yml` 的「同步发布说明」），
 所以改插件版本时请同步在这里补一条，别只改 `plugin.json`。
 
+## 2026-11-26
+
+### 变更（全仓：仓库改名 + ID 统一前缀）
+
+- **仓库改名**：`FontManager-Plugin` → **`Manager-Plugin`**。它不再只服务 FontManager ——
+  AssetManager 的官方插件也会放进来，两个软件靠 **ID 前缀**区分：`FM-` = FontManager、`AM-` = AssetManager。
+- **插件 ID 统一成 `FM-XXX-XXX`**（前缀大写，后接两段字母或数字）：
+
+  | 旧 ID | 新 ID |
+  |---|---|
+  | `com.fontmanager.font-sync` | `FM-FONT-SYNC` |
+  | `com.fontmanager.example.font-stats` | `FM-FONT-STAT` |
+  | `com.fontmanager.example.specimen-export` | `FM-FONT-SPEC` |
+  | `com.fontmanager.font-apply` | `FM-FONT-APPLY` |
+  | `com.example.hello-plugin` | `FM-DEMO-HELLO` |
+
+  目录名与 ID 一致，**release 资产名也改成 ID**（`FM-FONT-SYNC.zip`、
+  `FM-FONT-SYNC-0.9.5.zip`、`FM-FONT-SYNC-full.zip`、`FM-FONT-STAT.zip`…）。
+  旧的 `font-sync.zip` 这类资产**保留不删**，历史链接继续能下。
+
+- **插件内部的持久化键没改**：`font-sync` 的令牌仍在 Windows 凭据管理器
+  `FontManager/font-sync/vault`，快照索引仍在 `%APPDATA%\FontManager\font-sync\`。
+  ID 是身份、存储键是数据契约，两者不联动 —— 老用户升级后**不需要重新登录**，
+  已同步的状态也照旧。
+
+- **老用户怎么升**：新版插件中心会按新 ID 装到 `FM-FONT-SYNC/` 这样的目录，
+  旧目录（`com.fontmanager.font-sync`）不会自动消失，需要手动删掉或卸载。
+  主程序 2.7.x+ 在安装新 ID 时会检测同名旧目录并提示清理。
+
 ## 2026-11-19
 
 ### 修复（font-sync 0.9.5）

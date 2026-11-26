@@ -1,7 +1,11 @@
 # 插件发版：任一插件目录有推送就重新打包，并覆盖上传到 v1 release
-# （发布页 https://github.com/706972745/FontManager-Plugin/releases/latest 里的 zip 即最新版）
+# （发布页 https://github.com/706972745/Manager-Plugin/releases/latest 里的 zip 即最新版）
 #
-# 2026-11-08：以前 paths 只有 font-sync/**，另两个插件的 zip 是手工上传的，
+# 资产名 = 插件 ID（FM-XXX-XXX）：本仓与 AssetManager 的官方件共用，前缀区分软件。
+# 2026-11-26 改名后旧资产（font-sync.zip 等）**保留不删**，老链接继续能下；
+# 新资产是 FM-*.zip，official.json 已指向它们。
+#
+# 2026-11-08：以前 paths 只有 font-sync/**（现 FM-FONT-SYNC/**），另两个插件的 zip 是手工上传的，
 # 仓库更新后 release 里的包还是旧的（specimen-export 因此丢了设置面板）。
 # 现在四个目录任一变动都会重新打包，dist/*.zip 一起覆盖上传。
 # 同时把 dist/release-notes.md（插件表 + CHANGELOG 最新一段）写回 v1 发布页正文。
@@ -11,11 +15,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "font-sync/**"
-      - "font-apply/**"
-      - "font-stats/**"
-      - "specimen-export/**"
-      - "template-hello/**"
+      - "FM-FONT-SYNC/**"
+      - "FM-FONT-APPLY/**"
+      - "FM-FONT-STAT/**"
+      - "FM-FONT-SPEC/**"
+      - "FM-DEMO-HELLO/**"
       - "CHANGELOG.md"
       - ".github/workflows/plugin-release.yml"
       - ".github/package_plugin.py"
@@ -38,18 +42,18 @@ jobs:
         with:
           python-version: "3.11"
 
-      # dist/ 里会有 font-sync-<版本>.zip / font-sync.zip / font-sync-full.zip
-      # 以及 font-stats.zip / specimen-export.zip / template-hello.zip（整目录 + 自带 runtime）
+      # dist/ 里会有 FM-FONT-SYNC-<版本>.zip / FM-FONT-SYNC.zip / FM-FONT-SYNC-full.zip
+      # 以及 FM-FONT-STAT.zip / FM-FONT-SPEC.zip / FM-FONT-APPLY.zip / FM-DEMO-HELLO.zip
       - name: 打包并自检
         run: python .github/package_plugin.py
 
       - name: 跑插件单测
-        run: python -m unittest discover -s font-sync/tests
+        run: python -m unittest discover -s FM-FONT-SYNC/tests
 
       - name: 上传到 v1 release（同名 asset 覆盖）
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload v1 dist/*.zip --clobber --repo 706972745/FontManager-Plugin
+        run: gh release upload v1 dist/*.zip --clobber --repo 706972745/Manager-Plugin
 
       # 发布页正文 = 插件表（版本读 plugin.json）+ CHANGELOG.md 最新一段，
       # 由 package_plugin.py 生成 —— 版本号改了不会出现「正文写着旧版本」的情况。
@@ -59,6 +63,6 @@ jobs:
         run: |
           gh release edit v1 \
             --notes-file dist/release-notes.md \
-            --repo 706972745/FontManager-Plugin
+            --repo 706972745/Manager-Plugin
           echo "发布页正文已更新："
           head -12 dist/release-notes.md

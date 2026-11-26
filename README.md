@@ -1,15 +1,20 @@
 <div align="center">
 
-# FontManager-Plugin
+# Manager-Plugin
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgray)](https://github.com/706972745/FontManager)
 [![FontManager](https://img.shields.io/badge/for-FontManager%201.3%2B-5b21b6)](https://github.com/706972745/FontManager)
 
-**FontManager 的官方插件集 —— 每个插件独立目录，运行环境在下表标清楚，下载前先看一眼。**
+**FontManager 与 AssetManager 共用的官方插件仓 —— 靠 ID 前缀区分归属，每个插件独立目录，运行环境在下表标清楚。**
 
 主程序：[706972745/FontManager](https://github.com/706972745/FontManager) ·
 插件开发规范：[docs/PLUGINS.md](https://github.com/706972745/FontManager/blob/main/docs/PLUGINS.md)
+
+> **目录名 = 插件 ID**，统一写成 `<前缀>-XXX-XXX`：
+> `FM-` 属于 FontManager，`AM-` 属于 AssetManager（前缀必须大写，后面两段是任意字母或数字）。
+> 两个软件共用这一个仓库，所以不要用别的命名 —— 插件中心只认前缀表里的写法。
+> 社区插件在同账号的 [Manager-Workshop](https://github.com/706972745/Manager-Workshop) 仓。
 
 </div>
 
@@ -24,17 +29,17 @@
 **软件「设置 → 插件」里每一行都会标出该插件需要什么解释器、是否自带、还缺什么**，
 缺环境时徽标变红 —— 那不是插件坏了，也不是软件版本不对。
 
-1. 把 [`template-hello/`](template-hello/) 复制一份当起点（一百来行，每行都有注释；
-   也可以直接下 [template-hello.zip](https://github.com/706972745/FontManager-Plugin/releases/latest/download/template-hello.zip)）；
-2. 改 `plugin.json` 的 `id` / `name` / `menus` / `permissions`，改 `main.py` 里
+1. 把 [`FM-DEMO-HELLO/`](FM-DEMO-HELLO/) 复制一份当起点（一百来行，每行都有注释；
+   也可以直接下 [template-hello.zip](https://github.com/706972745/Manager-Plugin/releases/latest/download/FM-DEMO-HELLO.zip)）；
+2. 改 `plugin.json` 的 `id`（必须 `FM-XXX-XXX`）/ `name` / `menus` / `permissions`，改 `main.py` 里
    `do_family()` / `do_plugin()` 两个函数为你的功能；
 3. 整个文件夹放进 设置 → 插件 →「打开插件目录」打开的目录，点「重新扫描」+ 打开开关；
 4. 右键字族（或插件那一行）就能看到你的菜单项。
 
 完整规范（plugin.json 全字段、权限表、stdin/stdout 协议、进度条消息、设置面板、运行时管理、调试方法）：
 **[插件开发指南](https://github.com/706972745/FontManager/blob/main/docs/PLUGINS.md)**。
-更重的依赖需求参考 [`font-sync/`](font-sync/) 与
-[`specimen-export/`](specimen-export/) 的自带运行时做法。
+更重的依赖需求参考 [`FM-FONT-SYNC/`](FM-FONT-SYNC/) 与
+[`FM-FONT-SPEC/`](FM-FONT-SPEC/) 的自带运行时做法。
 
 ---
 
@@ -44,25 +49,25 @@
 
 | 插件 | 版本 | 说明 | 下载 |
 |---|---|---|---|
-| [示例文本导出](specimen-export/) | 1.2.2 | 右键字族 → 把示例文本渲染成 PNG（1280px 样张）；保存位置可自设；启动时自动跑 API / 权限自检 | [ZIP](https://github.com/706972745/FontManager-Plugin/releases/latest/download/specimen-export.zip) |
+| [示例文本导出](FM-FONT-SPEC/) | 1.2.2 | 右键字族 → 把示例文本渲染成 PNG（1280px 样张）；保存位置可自设；启动时自动跑 API / 权限自检 | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/FM-FONT-SPEC.zip) |
 
 ### 📊 数据统计
 
 | 插件 | 版本 | 说明 | 下载 |
 |---|---|---|---|
-| [字体使用统计](font-stats/) | 1.1.2 | 右键字族 → 统计它的字面数与版权分类，结果写进该字族的备注 | [ZIP](https://github.com/706972745/FontManager-Plugin/releases/latest/download/font-stats.zip) |
+| [字体使用统计](FM-FONT-STAT/) | 1.1.2 | 右键字族 → 统计它的字面数与版权分类，结果写进该字族的备注 | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/FM-FONT-STAT.zip) |
 
 ### 🎯 套用到设计软件
 
 | 插件 | 版本 | 说明 | 下载 |
 |---|---|---|---|
-| [字体套用（PS / AI / CDR）](font-apply/) | 1.1.2 | 右键任意字族 → 直接套到 Photoshop / Illustrator / CorelDRAW 当前选中的文字上；四条菜单（三个软件 + 「自动：最近在用的那个」）。**速览界面里双击任意可复制的位置也会套用**（主程序 1.9.12+，1.9.13 起仅限速览），双击行为可在插件设置里选「直接套用」或「先点一下目标窗口」。它是个**薄插件**：套用由主程序执行（`POST /fonts/apply`），插件只挑字重、认目标、翻提示，里面没有一行 COM / JSX / PowerShell —— 主程序修好的问题，插件不会拖后腿。要求 FontManager **1.9.11+**（常驻提示要 1.9.14+，CorelDRAW 字重修复在 1.9.20+） | [ZIP](https://github.com/706972745/FontManager-Plugin/releases/latest/download/font-apply.zip) |
+| [字体套用（PS / AI / CDR）](FM-FONT-APPLY/) | 1.1.2 | 右键任意字族 → 直接套到 Photoshop / Illustrator / CorelDRAW 当前选中的文字上；四条菜单（三个软件 + 「自动：最近在用的那个」）。**速览界面里双击任意可复制的位置也会套用**（主程序 1.9.12+，1.9.13 起仅限速览），双击行为可在插件设置里选「直接套用」或「先点一下目标窗口」。它是个**薄插件**：套用由主程序执行（`POST /fonts/apply`），插件只挑字重、认目标、翻提示，里面没有一行 COM / JSX / PowerShell —— 主程序修好的问题，插件不会拖后腿。要求 FontManager **1.9.11+**（常驻提示要 1.9.14+，CorelDRAW 字重修复在 1.9.20+） | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/FM-FONT-APPLY.zip) |
 
 ### ☁️ 备份 / 多机同步
 
 | 插件 | 版本 | 说明 | 下载 |
 |---|---|---|---|
-| [字体库同步（GitHub）](font-sync/) | 0.8.11 | 把字体库**按字族**打包，增量同步到**你自己**的私有 GitHub 仓库（多账号、多库切换，没配好不工作）；只传变化的族；四条安全硬闸（私有性匿名探测 / 授权未知默认不传 / 令牌存 Windows 凭据管理器不在插件里 / 上传需 GitHub 登录验证）。**设置面板开在应用内窗口**（≥1.4.3；老版退回 Edge 独立窗口），含权限说明与从零教程；本地删掉字族会同步删除远端备份（可关，清单不完整时有保险丝拦删）；选库页可下拉选择已有私有库或一键新建（带防呆）；同步有实时进度条（面板 + **主页面底部进度条**，需主程序 1.4.8+）。**按需下载**：右键单族「从 GitHub 下载」、面板「补缺」页导入快照分析缺失后勾选补齐；空机一键全量恢复（逐文件 sha256 校验）。0.8.11：令牌迁出插件目录改存 Windows 凭据管理器，上传 / 复制令牌需浏览器登录对应 GitHub 账号验证（下载不需要），`plugin.json` 补运行环境自述。零第三方依赖 | [ZIP](https://github.com/706972745/FontManager-Plugin/releases/latest/download/font-sync-0.8.11.zip) |
+| [字体库同步（GitHub）](FM-FONT-SYNC/) | 0.9.5 | 把字体库**按字族**打包，增量同步到**你自己**的私有 GitHub 仓库（多账号、多库切换，没配好不工作）；只传变化的族；四条安全硬闸（私有性匿名探测 / 授权未知默认不传 / 令牌存 Windows 凭据管理器不在插件里 / 上传需 GitHub 登录验证）。**设置面板开在应用内窗口**（≥1.4.3；老版退回 Edge 独立窗口），含权限说明与从零教程；本地删掉字族会同步删除远端备份（可关，清单不完整时有保险丝拦删）；选库页可下拉选择已有私有库或一键新建（带防呆）；同步有实时进度条（面板 + **主页面底部进度条**，需主程序 1.4.8+）。**按需下载**：右键单族「从 GitHub 下载」、面板「补缺」页导入快照分析缺失后勾选补齐；空机一键全量恢复（逐文件 sha256 校验）。0.9.5：令牌迁出插件目录改存 Windows 凭据管理器，上传 / 复制令牌需浏览器登录对应 GitHub 账号验证（下载不需要），`plugin.json` 补运行环境自述。零第三方依赖 | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/FM-FONT-SYNC.zip) |
 
 ### 运行环境总览（下载前先看）
 
@@ -77,11 +82,12 @@
 > 「需软件/系统提供」= 到 **设置 → 插件 → 运行时管理** 下载一次共享 Python，
 > 或机器上本来就有 Python 3.10+。软件插件清单里会直接标出「需要 Python」/「缺少运行时」。
 > 各插件的 `plugin.json` 都写了 `requirements`，发布页表格与软件界面读的是同一份数据。
-> `font-sync` 的令牌存 **Windows 凭据管理器**，插件目录里没有令牌；上传与复制令牌
+> `FM-FONT-SYNC` 的令牌存 **Windows 凭据管理器**（凭据名沿用 `FontManager/font-sync/vault`，
+> 改名不会让老用户重新登录），插件目录里没有令牌；上传与复制令牌
 > 还需在浏览器登录对应 GitHub 账号验证，下载字体不需要验证。
 >
 > 📖 每个插件目录里都有自己的**详细教程**（菜单用法、依赖、自检与卸载）：
-> [示例文本导出](specimen-export/) · [字体使用统计](font-stats/) · [字体套用](font-apply/) · [字体库同步](font-sync/) · [模板](template-hello/)
+> [示例文本导出](FM-FONT-SPEC/) · [字体使用统计](FM-FONT-STAT/) · [字体套用](FM-FONT-APPLY/) · [字体库同步](FM-FONT-SYNC/) · [模板](FM-DEMO-HELLO/)
 
 > 每个版本的变更（也是发布页正文的来源）记在 [CHANGELOG.md](CHANGELOG.md)；
 > 发布页的插件表与版本由 CI 从各插件 `plugin.json` 读取，不会和仓库脱节。
@@ -90,8 +96,8 @@
 
 **方式一（推荐）：Release 下载**
 
-1. 到 [Releases](https://github.com/706972745/FontManager-Plugin/releases/latest) 下载想要的插件 ZIP
-2. 解压出插件文件夹（如 `specimen-export`）
+1. 到 [Releases](https://github.com/706972745/Manager-Plugin/releases/latest) 下载想要的插件 ZIP
+2. 解压出插件文件夹（目录名就是插件 ID，如 `FM-FONT-SPEC`）
 3. 打开 FontManager → **设置 → 插件 → 「打开插件目录」**，把文件夹放进去
 4. **设置 → 插件** 里打开插件开关（或点「重新扫描」）
 5. 在任意字族上**右键 → 插件 ›** 使用

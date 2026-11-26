@@ -3,14 +3,18 @@
 
 产物（写入仓库根的 dist/）：
 
-- `font-sync-<版本>.zip`  纯代码（压缩），普通用户装这个；文件名带版本号，
-                          runtime 由主程序启用插件时自动注入，不用（也不该）打进包里
-- `font-sync.zip`         上者的无版本号别名（历史链接
-                          releases/latest/download/font-sync.zip 继续可用）
-- `font-sync-full.zip`    代码 + tests（不压缩），调试用
-- `font-stats.zip`        整个插件目录（含自带 runtime/），解压即用
-- `specimen-export.zip`   同上
-- `template-hello.zip`    模板（无 runtime），给写插件的人当起点
+- `FM-FONT-SYNC-<版本>.zip`  纯代码（压缩），普通用户装这个；文件名带版本号，
+                            runtime 由主程序启用插件时自动注入，不用（也不该）打进包里
+- `FM-FONT-SYNC.zip`         上者的无版本号别名（official.json 里的固定链接用这个）
+- `FM-FONT-SYNC-full.zip`    代码 + tests（不压缩），调试用
+- `FM-FONT-STAT.zip`         整个插件目录（含自带 runtime/），解压即用
+- `FM-FONT-SPEC.zip`         同上
+- `FM-FONT-APPLY.zip`        同上
+- `FM-DEMO-HELLO.zip`        模板（无 runtime），给写插件的人当起点
+
+**资产名 = 插件 ID**（2026-11-26 起）：这个仓库与 AssetManager 的官方件共用，
+前缀就是软件编号（`FM` = FontManager、`AM` = AssetManager），下载链接一眼能看出
+是哪个软件的插件。目录名与 ID 必须保持一致，`official.json` 里按 ID 直接拼链接。
 
 > 后三个以前是手工上传的：仓库改了版本、release 里的包不变，用户下载到的
 > 是旧代码（例如没有 settings 齿轮）。现在统一由这里打包，CI 每次推送都覆盖。
@@ -30,12 +34,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "dist")
 
 # font-sync 走「纯代码」策略：它零第三方依赖，runtime 由主程序注入
-FONT_SYNC = "font-sync"
+# 目录名 = 插件 ID（`FM-XXX-XXX`，2026-11-26 起统一前缀，见 docs/多软件共用插件库.md）
+FONT_SYNC = "FM-FONT-SYNC"
 FONT_SYNC_CODE = ["plugin.json", "main.py", "panel.py", "panel.html", "gh.py", "packer.py",
                   "store.py", "meta.py", "syncer.py", "verify.py", "README.md"]
 
 # 其它插件「整目录」打包：自带 runtime/，用户解压后直接是一个文件夹
-FULL_DIR_PLUGINS = ["font-apply", "font-stats", "specimen-export", "template-hello"]
+FULL_DIR_PLUGINS = ["FM-FONT-APPLY", "FM-FONT-STAT", "FM-FONT-SPEC", "FM-DEMO-HELLO"]
 
 # 打包时一律跳过的东西（本地跑过就会有，进包只会变大）
 SKIP_DIRS = {"__pycache__", ".git", "dist", ".pytest_cache"}
@@ -58,17 +63,17 @@ def zip_font_sync(out_dir):
         if not os.path.isfile(os.path.join(src, f)):
             sys.exit(f"缺少代码文件：font-sync/{f}")
 
-    zp = os.path.join(out_dir, "font-sync.zip")
+    zp = os.path.join(out_dir, f"{FONT_SYNC}.zip")
     with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
         for f in FONT_SYNC_CODE:
             z.write(os.path.join(src, f), f)
 
     # 带版本号的正式产物名（用户要的是「文件名一眼看出版本」）；
-    # font-sync.zip 保留为别名，旧链接不断
-    zv = os.path.join(out_dir, f"font-sync-{version}.zip")
+    # 无版本号的 <ID>.zip 保留为别名（official.json 用的是这个固定名）
+    zv = os.path.join(out_dir, f"{FONT_SYNC}-{version}.zip")
     shutil.copyfile(zp, zv)
 
-    zf = os.path.join(out_dir, "font-sync-full.zip")
+    zf = os.path.join(out_dir, f"{FONT_SYNC}-full.zip")
     with zipfile.ZipFile(zf, "w", zipfile.ZIP_STORED) as z:
         for f in FONT_SYNC_CODE:
             z.write(os.path.join(src, f), f)
@@ -114,7 +119,7 @@ def verify(path, plugin, version):
         bad = [n for n in names if "__pycache__" in n or n.endswith(SKIP_SUFFIX)]
         if bad:
             sys.exit(f"{os.path.basename(path)} 混进了 {len(bad)} 个缓存文件，例如 {bad[0]}")
-        # font-sync 的包是平铺的（plugin.json 在根），其它是 <plugin>/plugin.json
+        # FONT_SYNC 的包是平铺的（plugin.json 在根），其它是 <plugin>/plugin.json
         cand = [n for n in ("plugin.json", f"{plugin}/plugin.json") if n in names]
         if not cand:
             sys.exit(f"{os.path.basename(path)} 里找不到 plugin.json")
@@ -187,7 +192,7 @@ def changelog_section():
 
 def write_release_notes(downloads):
     """生成发布页正文。downloads：{插件目录: 资产文件名}。"""
-    repo = "https://github.com/706972745/FontManager-Plugin"
+    repo = "https://github.com/706972745/Manager-Plugin"
     rows = [
         "| 插件 | 版本 | 运行环境（用不了先查这里） | 下载 | 说明 |",
         "|---|---|---|---|---|",
@@ -213,9 +218,9 @@ def write_release_notes(downloads):
         "",
         *rows,
         "",
-        "> `font-sync-full.zip` 是带测试的调试包（**不含 runtime**），普通使用装 `font-sync-<版本>.zip`。",
-        "> `template-hello.zip` 是给插件作者的最小模板，需要软件或系统提供 Python。",
-        "> 令牌不会存在插件里：`font-sync` 把它交给 Windows 凭据管理器保管，上传与复制令牌还需在浏览器登录对应 GitHub 账号验证。",
+        "> `FM-FONT-SYNC-full.zip` 是带测试的调试包（**不含 runtime**），普通使用装 `FM-FONT-SYNC-<版本>.zip`。",
+        "> `FM-DEMO-HELLO.zip` 是给插件作者的最小模板，需要软件或系统提供 Python。",
+        "> 令牌不会存在插件里：`FM-FONT-SYNC` 把它交给 Windows 凭据管理器保管（凭据名沿用 `FontManager/font-sync/vault`，改名不会让老用户重新登录），上传与复制令牌还需在浏览器登录对应 GitHub 账号验证。",
         "",
     ]
     section = changelog_section()
@@ -247,7 +252,7 @@ def main():
     for p in fs_zips:
         verify(p, FONT_SYNC, fs_version)
         made.append(p)
-    downloads = {FONT_SYNC: f"font-sync-{fs_version}.zip"}
+    downloads = {FONT_SYNC: f"{FONT_SYNC}-{fs_version}.zip"}
 
     versions = {FONT_SYNC: fs_version}
     for plugin in FULL_DIR_PLUGINS:
