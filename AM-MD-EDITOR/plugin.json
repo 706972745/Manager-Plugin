@@ -1,0 +1,27 @@
+{
+  "id": "AM-MD-EDITOR",
+  "name": "文本查看与编辑",
+  "version": "1.0.0",
+  "apiLevel": 1,
+  "entry": "main.py",
+  "interpreter": "python",
+  "requirements": {
+    "runtime": "Python 3.10+",
+    "libraries": [],
+    "system": [],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "note": "纯标准库（http.server / json / pathlib 等）、不自带解释器：需要 AssetManager「设置 → 插件 → 运行时管理」下载的 Python，或系统已装的 Python 3.10+。没装的话插件开关会提示「缺少运行时」。"
+  },
+  "summary": "素材右键打开应用内文本面板：查看 / 编辑各类文本文件，Markdown 带渲染预览，Ctrl+S 写回原文件并保留原编码",
+  "description": "AssetManager 官方插件。素材右键 →「插件 › 查看 / 编辑文本」打开应用内文本面板：左/右分栏，左侧源码编辑、右侧 Markdown 渲染预览（标题、粗体/斜体/删除线、行内代码、围栏代码块、列表、引用、链接、表格、分隔线；自带轻量渲染器，先做 HTML 转义防 XSS，不加载外链图片）。可查看与修改所有文本文件：.md/.markdown/.mdx/.txt/.text/.json/.jsonc/.yaml/.yml/.ini/.toml/.csv/.tsv/.log 及常见源码（.js/.ts/.tsx/.py/.rs/.go/.java/.c/.cpp/.css/.html/.xml/.sh/.bat/.ps1 等），未知扩展名按二进制探测自动判断，图片 / 字体 / 压缩包等二进制文件拒绝并提示。保存（Ctrl+S）原子写回原文件（同目录临时文件 + os.replace），自动探测并保留原编码（UTF-8 / UTF-8 BOM / UTF-16 LE / UTF-16 BE / GBK）与换行风格（LF / CRLF）；有只读开关防止误改。权限为空（permissions: []）：不调用主程序的本地 API，只读写用户本次右键打开的那一个文件；面板服务只监听 127.0.0.1 的随机端口并带一次性 token（重新打开即轮换旧 token 失效）。8 MB 以上的文件暂不支持。",
+  "permissions": [],
+  "hooks": [
+    "init",
+    "context-menu"
+  ],
+  "menus": [
+    { "title": "查看 / 编辑文本", "on": "asset" },
+    { "title": "支持的格式", "on": "plugin" },
+    { "title": "关于文本查看与编辑", "on": "plugin" }
+  ]
+}

@@ -9,6 +9,24 @@
 自动生成（见 `.github/workflows/plugin-release.yml` 的「同步发布说明」），
 所以改插件版本时请同步在这里补一条，别只改 `plugin.json`。
 
+## 2026-12-22
+
+### 新增（AM-MD-EDITOR 1.0.0 · 首个 AssetManager 官方插件「文本查看与编辑」）
+
+- **新增插件目录 `AM-MD-EDITOR/`**（`AM-` 前缀 = AssetManager 官方件；仓库首次出现 `AM-` 插件）：
+  - 素材右键 →「插件 › 查看 / 编辑文本」打开**应用内文本面板**（宿主 `open-url` 规则：`http://127.0.0.1:<端口>` 进应用内 WebView 窗口）。
+  - **查看 / 编辑所有文本文件**：`.md` `.markdown` `.mdx` `.txt` `.json` `.jsonc` `.yaml` `.yml` `.ini` `.toml` `.csv` `.log` 以及常见源码（`.js` `.ts` `.tsx` `.py` `.rs` `.go` `.java` `.c` `.cpp` `.css` `.html` `.xml` `.sh` `.bat` `.ps1` …）；
+    未知扩展名按二进制探测自动判断；图片 / 字体 / 压缩包等二进制文件被拒并 toast 说明；单文件上限 **8 MB**。
+  - **Markdown 渲染预览**：标题、粗体 / 斜体 / 删除线、行内代码、围栏代码块、无序 / 有序列表（含嵌套）、引用、链接、图片（转为链接、不加载外链）、表格、分隔线；
+    自带轻量渲染器（`ui.html` 内联，零外链 / CDN），先做 HTML 转义防 XSS；Markdown 默认「源码 + 预览」分栏，可切「预览 / 分栏 / 源码」。
+  - **保存（Ctrl+S）**：原子写回原文件（同目录临时文件 + `fsync` + `os.replace`），自动探测并**保留原编码**（UTF-8 / UTF-8 BOM / UTF-16 LE / UTF-16 BE / GBK）与**换行风格**（LF / CRLF）；只读开关、有未保存修改提示、保存失败给人话。
+  - **权限为空**（`permissions: []`）：不调用主程序本地 API（AssetManager M1 没有本地 API / 令牌），不联网；只读写本次右键打开的那一个文件；
+    面板服务只监听 `127.0.0.1` 随机端口 + 一次性 token（每次打开轮换，旧 token 立即 403）。
+  - 插件行右键菜单（`on: "plugin"`）：「支持的格式」「关于文本查看与编辑」→ toast 说明。
+  - 纯 Python 标准库、零第三方依赖；`requirements` 自述 Python 3.10+、不自带解释器。
+- **仓库接入**：`.github/package_plugin.py` 的 `FULL_DIR_PLUGINS` 加入 `AM-MD-EDITOR`（整目录打包，产出 `dist/AM-MD-EDITOR.zip`，顶层目录 `AM-MD-EDITOR/plugin.json`；发布页表格与运行环境列同步带上 AM 行）；
+  `.github/workflows/plugin-release.yml` 的 `paths` 加入 `AM-MD-EDITOR/**`；README 新增「AssetManager 官方插件」分区、运行环境总览 AM 行与 AssetManager 安装路径说明。
+
 ## 2026-11-26
 
 ### 变更（全仓：仓库改名 + ID 统一前缀）

@@ -20,6 +20,7 @@ on:
       - "FM-FONT-STAT/**"
       - "FM-FONT-SPEC/**"
       - "FM-DEMO-HELLO/**"
+      - "AM-MD-EDITOR/**"
       - "CHANGELOG.md"
       - ".github/workflows/plugin-release.yml"
       - ".github/package_plugin.py"
@@ -43,7 +44,7 @@ jobs:
           python-version: "3.11"
 
       # dist/ 里会有 FM-FONT-SYNC-<版本>.zip / FM-FONT-SYNC.zip / FM-FONT-SYNC-full.zip
-      # 以及 FM-FONT-STAT.zip / FM-FONT-SPEC.zip / FM-FONT-APPLY.zip / FM-DEMO-HELLO.zip
+      # 以及 FM-FONT-STAT.zip / FM-FONT-SPEC.zip / FM-FONT-APPLY.zip / FM-DEMO-HELLO.zip / AM-MD-EDITOR.zip
       - name: 打包并自检
         run: python .github/package_plugin.py
 

@@ -8,8 +8,9 @@
 
 **FontManager 与 AssetManager 共用的官方插件仓 —— 靠 ID 前缀区分归属，每个插件独立目录，运行环境在下表标清楚。**
 
-主程序：[706972745/FontManager](https://github.com/706972745/FontManager) ·
-插件开发规范：[docs/PLUGINS.md](https://github.com/706972745/FontManager/blob/main/docs/PLUGINS.md)
+主程序：[706972745/FontManager](https://github.com/706972745/FontManager) · [706972745/AssetManager](https://github.com/706972745/AssetManager) ·
+FontManager 插件开发规范：[docs/PLUGINS.md](https://github.com/706972745/FontManager/blob/main/docs/PLUGINS.md) ·
+AssetManager 插件开发规范：[docs/plugins.md](https://github.com/706972745/AssetManager/blob/main/docs/plugins.md)
 
 > **目录名 = 插件 ID**，统一写成 `<前缀>-XXX-XXX`：
 > `FM-` 属于 FontManager，`AM-` 属于 AssetManager（前缀必须大写，后面两段是任意字母或数字）。
@@ -69,6 +70,12 @@
 |---|---|---|---|
 | [字体库同步（GitHub）](FM-FONT-SYNC/) | 0.9.5 | 把字体库**按字族**打包，增量同步到**你自己**的私有 GitHub 仓库（多账号、多库切换，没配好不工作）；只传变化的族；四条安全硬闸（私有性匿名探测 / 授权未知默认不传 / 令牌存 Windows 凭据管理器不在插件里 / 上传需 GitHub 登录验证）。**设置面板开在应用内窗口**（≥1.4.3；老版退回 Edge 独立窗口），含权限说明与从零教程；本地删掉字族会同步删除远端备份（可关，清单不完整时有保险丝拦删）；选库页可下拉选择已有私有库或一键新建（带防呆）；同步有实时进度条（面板 + **主页面底部进度条**，需主程序 1.4.8+）。**按需下载**：右键单族「从 GitHub 下载」、面板「补缺」页导入快照分析缺失后勾选补齐；空机一键全量恢复（逐文件 sha256 校验）。0.9.5：令牌迁出插件目录改存 Windows 凭据管理器，上传 / 复制令牌需浏览器登录对应 GitHub 账号验证（下载不需要），`plugin.json` 补运行环境自述。零第三方依赖 | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/FM-FONT-SYNC.zip) |
 
+### 📝 文本查看与编辑（AssetManager）
+
+| 插件 | 版本 | 说明 | 下载 |
+|---|---|---|---|
+| [文本查看与编辑](AM-MD-EDITOR/) | 1.0.0 | AssetManager 官方插件。素材右键 →「插件 › 查看 / 编辑文本」打开应用内文本面板：**查看与修改所有文本文件**（`.md` / `.txt` / `.json` / `.yaml` / `.py` / `.js` / `.css` / `.html` / `.log` …），Markdown 带渲染预览（标题、粗斜体、删除线、代码块、行内代码、列表、引用、链接、表格、分隔线；自带轻量渲染器、先转义防 XSS、不加载外链图片）。`Ctrl+S` **原子写回原文件**并**保留原编码**（UTF-8 / UTF-8 BOM / UTF-16 LE / UTF-16 BE / GBK）与换行风格；有只读开关与未保存提醒。`permissions: []`：不调本地 API、不联网，只读写本次右键打开的那一个文件；面板服务只监听 `127.0.0.1` 随机端口 + 一次性 token（重开即轮换）。二进制文件拒绝、上限 8 MB。纯标准库、零第三方依赖。需要 AssetManager **插件系统 M1+** | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/AM-MD-EDITOR.zip) |
+
 ### 运行环境总览（下载前先看）
 
 | 插件 | 解释器 | 自带？ | 第三方库 | 系统组件 | 平台 |
@@ -78,6 +85,7 @@
 | 字体套用 | Python 3.10+ | ❌ 需软件/系统提供 | 无 | Windows PowerShell 5.1、Photoshop / Illustrator / CorelDRAW | Windows |
 | 字体库同步 | Python 3.10+ | ❌ 需软件/系统提供 | 无 | Windows 凭据管理器、DPAPI、浏览器 | Windows |
 | 你好，插件（模板） | Python 3.10+ | ❌ 需软件/系统提供 | 无 | 无 | 跨平台代码 |
+| 文本查看与编辑（AssetManager） | Python 3.10+ | ❌ 需软件/系统提供 | 无（纯标准库） | 无 | 跨平台代码 |
 
 > 「需软件/系统提供」= 到 **设置 → 插件 → 运行时管理** 下载一次共享 Python，
 > 或机器上本来就有 Python 3.10+。软件插件清单里会直接标出「需要 Python」/「缺少运行时」。
@@ -87,7 +95,7 @@
 > 还需在浏览器登录对应 GitHub 账号验证，下载字体不需要验证。
 >
 > 📖 每个插件目录里都有自己的**详细教程**（菜单用法、依赖、自检与卸载）：
-> [示例文本导出](FM-FONT-SPEC/) · [字体使用统计](FM-FONT-STAT/) · [字体套用](FM-FONT-APPLY/) · [字体库同步](FM-FONT-SYNC/) · [模板](FM-DEMO-HELLO/)
+> [示例文本导出](FM-FONT-SPEC/) · [字体使用统计](FM-FONT-STAT/) · [字体套用](FM-FONT-APPLY/) · [字体库同步](FM-FONT-SYNC/) · [模板](FM-DEMO-HELLO/) · [文本查看与编辑（AssetManager）](AM-MD-EDITOR/)
 
 > 每个版本的变更（也是发布页正文的来源）记在 [CHANGELOG.md](CHANGELOG.md)；
 > 发布页的插件表与版本由 CI 从各插件 `plugin.json` 读取，不会和仓库脱节。
@@ -97,14 +105,26 @@
 **方式一（推荐）：Release 下载**
 
 1. 到 [Releases](https://github.com/706972745/Manager-Plugin/releases/latest) 下载想要的插件 ZIP
-2. 解压出插件文件夹（目录名就是插件 ID，如 `FM-FONT-SPEC`）
-3. 打开 FontManager → **设置 → 插件 → 「打开插件目录」**，把文件夹放进去
-4. **设置 → 插件** 里打开插件开关（或点「重新扫描」）
-5. 在任意字族上**右键 → 插件 ›** 使用
+2. 解压出插件文件夹（目录名就是插件 ID，如 `FM-FONT-SPEC`、`AM-MD-EDITOR`）
+3. 打开对应软件的插件页 →「打开插件目录」，把文件夹放进去：
+   - **FontManager**：设置 → 插件 →「打开插件目录」（`<软件安装目录>\plugins\`）
+   - **AssetManager**：设置 → 插件 →「打开插件目录」（`<数据目录>/plugins/`，例如 `E:/AssetManager/data/plugins/`）；
+     `AM-` 前缀的插件只给 AssetManager 用，`FM-` 前缀的只给 FontManager 用
+4. 在 设置 → 插件 里打开插件开关（或点「重新扫描」）
+5. 右键使用：FontManager 在任意字族上**右键 → 插件 ›**；AssetManager 在任意素材上**右键 → 插件 ›**
+   （AssetManager 里，设置 → 插件 那一行的右键菜单也能触发该插件 `on: "plugin"` 的菜单项）
 
 **方式二：直接下目录**
 
 进入对应插件目录 → 右上角 **Code → Download ZIP**，后续步骤相同。
+
+## 🧩 AssetManager 插件与 FontManager 插件的区别（一句话版）
+
+同一个仓库、同一套 stdio 协议（stdin/stdout 的 JSON 行），靠 **ID 前缀**区分归属：`FM-` 归 FontManager，`AM-` 归 AssetManager。
+AssetManager 的插件运行时是**独立实现**（不共享 FontManager 的代码 / 数据 / API），字段与消息以 AssetManager 仓
+[`docs/plugins.md`](https://github.com/706972745/AssetManager/blob/main/docs/plugins.md) 为准；
+AssetManager **M1 没有本地 HTTP API、没有令牌**，`AM-` 插件的能力来自它自己读写的文件与 `emit` 的消息（`log` / `toast` / `progress` / `open-url`）。
+`AM-MD-EDITOR` 就是一个 **`permissions: []`** 的样板：自己起 `127.0.0.1` 面板服务并用 `open-url` 让宿主开应用内窗口。
 
 ## ⚙️ 插件行快捷入口（FontManager 1.3.7+）
 

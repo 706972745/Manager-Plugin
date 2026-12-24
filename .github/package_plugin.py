@@ -11,6 +11,7 @@
 - `FM-FONT-SPEC.zip`         同上
 - `FM-FONT-APPLY.zip`        同上
 - `FM-DEMO-HELLO.zip`        模板（无 runtime），给写插件的人当起点
+- `AM-MD-EDITOR.zip`         AssetManager 官方插件（整个目录：plugin.json / main.py / ui.html / README.md，无 runtime）
 
 **资产名 = 插件 ID**（2026-11-26 起）：这个仓库与 AssetManager 的官方件共用，
 前缀就是软件编号（`FM` = FontManager、`AM` = AssetManager），下载链接一眼能看出
@@ -40,7 +41,8 @@ FONT_SYNC_CODE = ["plugin.json", "main.py", "panel.py", "panel.html", "gh.py", "
                   "store.py", "meta.py", "syncer.py", "verify.py", "README.md"]
 
 # 其它插件「整目录」打包：自带 runtime/，用户解压后直接是一个文件夹
-FULL_DIR_PLUGINS = ["FM-FONT-APPLY", "FM-FONT-STAT", "FM-FONT-SPEC", "FM-DEMO-HELLO"]
+# AM-* 是 AssetManager 官方件（同样整目录打包，产出 AM-<...>.zip，顶层目录 <ID>/）
+FULL_DIR_PLUGINS = ["FM-FONT-APPLY", "FM-FONT-STAT", "FM-FONT-SPEC", "FM-DEMO-HELLO", "AM-MD-EDITOR"]
 
 # 打包时一律跳过的东西（本地跑过就会有，进包只会变大）
 SKIP_DIRS = {"__pycache__", ".git", "dist", ".pytest_cache"}
@@ -213,13 +215,15 @@ def write_release_notes(downloads):
         "**下载前先看「运行环境」那一列**：软件「设置 → 插件」里每一行也标了同样的信息，",
         "缺解释器时徽标会变红并提示去「运行时管理」下载 —— 那不是插件坏了，也不是软件版本不对。",
         "",
-        "每个插件一个独立目录，下载对应 ZIP 解压后放进 FontManager 的插件目录即可；",
+        "每个插件一个独立目录，下载对应 ZIP 解压后放进软件的插件目录即可 ——",
+        "FontManager 插件（`FM-`）放 FontManager，AssetManager 插件（`AM-`）放 AssetManager；",
         "安装步骤见 [README](" + repo + "#-安装)。",
         "",
         *rows,
         "",
         "> `FM-FONT-SYNC-full.zip` 是带测试的调试包（**不含 runtime**），普通使用装 `FM-FONT-SYNC-<版本>.zip`。",
         "> `FM-DEMO-HELLO.zip` 是给插件作者的最小模板，需要软件或系统提供 Python。",
+        "> `AM-MD-EDITOR.zip` 是 AssetManager 官方文本插件（`.md` 渲染预览 + 全文本查看 / 编辑，零第三方依赖，需要 Python 3.10+）。",
         "> 令牌不会存在插件里：`FM-FONT-SYNC` 把它交给 Windows 凭据管理器保管（凭据名沿用 `FontManager/font-sync/vault`，改名不会让老用户重新登录），上传与复制令牌还需在浏览器登录对应 GitHub 账号验证。",
         "",
     ]
@@ -233,8 +237,9 @@ def write_release_notes(downloads):
     parts += [
         "---",
         "",
-        "插件开发规范：[docs/PLUGINS.md](https://github.com/706972745/FontManager/blob/main/docs/PLUGINS.md)",
-        "· 主程序：[706972745/FontManager](https://github.com/706972745/FontManager)",
+        "插件开发规范 · FontManager：[docs/PLUGINS.md](https://github.com/706972745/FontManager/blob/main/docs/PLUGINS.md)",
+        "· AssetManager：[docs/plugins.md](https://github.com/706972745/AssetManager/blob/main/docs/plugins.md)",
+        "· 主程序：[706972745/FontManager](https://github.com/706972745/FontManager) · [706972745/AssetManager](https://github.com/706972745/AssetManager)",
         "",
     ]
     out = os.path.join(OUT, "release-notes.md")
