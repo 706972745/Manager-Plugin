@@ -9,6 +9,17 @@
 自动生成（见 `.github/workflows/plugin-release.yml` 的「同步发布说明」），
 所以改插件版本时请同步在这里补一条，别只改 `plugin.json`。
 
+## 2026-12-28
+
+### 新增（AM-MD-EDITOR 1.1.0 · 双击在查看窗口打开 + 绑定宿主交互）
+
+- **插件绑定宿主交互**（需 AssetManager 0.8.6+，AM-0055）：
+  - `plugin.json` 新增 `bindings.open`（与 `TEXT_EXTENSIONS` 对齐的 99 个文本扩展名，不含 `svg`：`svg` 双击仍走图片灯箱），`hooks` 增加 `open`。
+  - `main.py` 处理宿主 `open` hook（payload 带 `requestId{}`）：与右键同一套文本判定 / 编码探测 / 单例面板服务 / token 轮换，
+    成功后 `emit("panel", requestId=…, url=…, title="文本查看与编辑")`，由宿主在**应用内查看窗口**里内嵌显示（可编辑，Ctrl+S 保存语义不变）；
+    失败时 toast + `emit("panel", requestId=…, error=…)` 立刻让查看窗口显示失败，不用等超时。
+  - 右键菜单（`context-menu`）行为不变：仍 `emit("open-url", …)` 开独立面板窗；旧宿主忽略 `bindings` 字段照常可用。
+
 ## 2026-12-22
 
 ### 新增（AM-MD-EDITOR 1.0.0 · 首个 AssetManager 官方插件「文本查看与编辑」）

@@ -1065,6 +1065,15 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    /* AM-0055：内嵌在 AssetManager 查看窗口（iframe）里时，Esc = 请求宿主关闭查看窗口；
+       有未保存修改时不关（iframe 卸载不保证弹 beforeunload 确认），只提示先保存。 */
+    if (e.key === 'Escape' && window.parent && window.parent !== window) {
+      if (!state.dirty) {
+        try { window.parent.postMessage({ type: 'am-viewer-close' }, '*'); } catch (err) { /* 忽略 */ }
+      } else {
+        showToast('有未保存修改：先按 Ctrl+S 保存，或用右上角关闭', 'warn');
+      }
+    }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 's') {
       e.preventDefault();
       saveFile();

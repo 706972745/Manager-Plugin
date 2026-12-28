@@ -2,14 +2,16 @@
 """AM-MD-EDITOR · 文本查看与编辑（AssetManager 官方插件）。
 
 协议（与 AssetManager 插件运行时约定，见 AssetManager 仓 docs/plugins.md）：
-  stdin  每行一条 JSON：{"type":"init",...} / {"type":"invoke","hook":"context-menu","payload":{...}}
-  stdout 每行一条 JSON：{"type":"log"|"toast"|"open-url", ...}（绝不裸 print）
+  stdin  每行一条 JSON：{"type":"init",...} / {"type":"invoke","hook":"context-menu"|"open"|"hotkey","payload":{...}}
+  stdout 每行一条 JSON：{"type":"log"|"toast"|"open-url"|"panel", ...}（绝不裸 print）
 
 工作方式：
   1. 素材右键 →「插件 › 查看 / 编辑文本」→ 读 payload.asset.path；
   2. 判定文本（宽扩展名名单 + 二进制启发式 + 编码探测 UTF-8 / UTF-8 BOM / UTF-16 LE/BE / GBK）；
   3. 起一个只监听 127.0.0.1 随机端口的本地 HTTP 服务（整个进程单例，新打开轮换 token + 换文件）；
-  4. emit("open-url", url="http://127.0.0.1:<port>/?token=<32hex>") 让宿主开应用内窗口；
+  4. 右键菜单：emit("open-url", url="http://127.0.0.1:<port>/?token=<32hex>") 让宿主开独立面板窗；
+     双击（host hook `open`，带 requestId）：emit("panel", requestId=..., url=...) 由宿主在
+     主窗的查看窗口（灯箱形态）里内嵌显示（AM-0055，AssetManager 0.8.6+）；
   5. 窗口里的 ui.html 用 token 调 GET /api/file 与 PUT /api/file（只操作本次打开的那一个文件）。
 
 本插件 permissions 为空：不调任何主程序 API，不联网，只用标准库。
@@ -30,7 +32,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 from urllib.parse import parse_qs, urlsplit
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 FALLBACK_PLUGIN_ID = "AM-MD-EDITOR"
 PANEL_TITLE = "文本查看与编辑"
 
@@ -106,6 +108,14 @@ def log(message: str) -> None:
 
 def toast(message: str) -> None:
     emit("toast", message=str(message))
+
+
+def _fail(message: str, request_id: str = "") -> None:
+    """失败统一出口：人话 toast；若是双击查看（带 requestId）再回一条 panel 错误，
+    让宿主的查看窗口立刻显示失败（否则要等 12 秒超时）。"""
+    toast(message)
+    if request_id:
+        emit("panel", requestId=request_id, error=str(message))
 
 
 # ── 文本判定与编码 ──────────────────────────────────────────────────────────
@@ -477,36 +487,36 @@ def _ensure_server(token: str, session: Dict[str, Any]) -> str:
 
 # ── 业务：打开文本面板 ──────────────────────────────────────────────────────
 
-def handle_open_asset(asset: Dict[str, Any]) -> None:
+def handle_open_asset(asset: Dict[str, Any], request_id: str = "") -> None:
     raw_path = str(asset.get("path") or "").strip()
     if not raw_path:
-        toast("这个素材没有本地文件路径，没法当文本打开。")
+        _fail("这个素材没有本地文件路径，没法当文本打开。", request_id)
         return
     path = Path(raw_path)
     try:
         if not path.exists():
-            toast(f"找不到文件：{path.name or raw_path}（可能已被移动或删除）。")
+            _fail(f"找不到文件：{path.name or raw_path}（可能已被移动或删除）。", request_id)
             return
         if path.is_dir():
-            toast("这是一个文件夹，不是文本文件。")
+            _fail("这是一个文件夹，不是文本文件。", request_id)
             return
         if not path.is_file():
-            toast("这不是普通文件，暂时打不开。")
+            _fail("这不是普通文件，暂时打不开。", request_id)
             return
         stat = path.stat()
     except OSError as exc:
-        toast(f"读取文件信息失败：{exc}")
+        _fail(f"读取文件信息失败：{exc}", request_id)
         return
 
     if stat.st_size > MAX_FILE_BYTES:
         size_mb = stat.st_size / 1048576.0
-        toast(f"「{path.name}」有 {size_mb:.1f} MB，超过 8 MB 上限，暂不支持在面板里打开。")
+        _fail(f"「{path.name}」有 {size_mb:.1f} MB，超过 8 MB 上限，暂不支持在面板里打开。", request_id)
         return
 
     try:
         raw = path.read_bytes()
     except OSError as exc:
-        toast(f"读取文件失败：{exc}")
+        _fail(f"读取文件失败：{exc}", request_id)
         return
 
     known_text = is_known_text_name(path)
@@ -515,11 +525,11 @@ def handle_open_asset(asset: Dict[str, Any]) -> None:
     except ValueError as exc:
         reason = str(exc)
         if reason == "binary":
-            toast(f"「{path.name}」看起来不是文本文件（含二进制内容），文本查看与编辑只处理文本文件。")
+            _fail(f"「{path.name}」看起来不是文本文件（含二进制内容），文本查看与编辑只处理文本文件。", request_id)
         elif reason == "encoding":
-            toast(f"「{path.name}」的文字编码无法识别（试过 UTF-8 与 GBK），暂时打不开。")
+            _fail(f"「{path.name}」的文字编码无法识别（试过 UTF-8 与 GBK），暂时打不开。", request_id)
         else:
-            toast(f"「{path.name}」打不开：{reason}")
+            _fail(f"「{path.name}」打不开：{reason}", request_id)
         return
 
     # 未知扩展名能走到这里 = 没被二进制启发式拦下、且能按 UTF-8/GBK 解码，按文本处理
@@ -538,10 +548,13 @@ def handle_open_asset(asset: Dict[str, Any]) -> None:
     try:
         url = _ensure_server(token, session)
     except OSError as exc:
-        toast(f"文本面板服务启动失败：{exc}")
+        _fail(f"文本面板服务启动失败：{exc}", request_id)
         log("启动本地 HTTP 服务失败：" + repr(exc))
         return
-    emit("open-url", url=url, title=PANEL_TITLE)
+    if request_id:
+        emit("panel", requestId=request_id, url=url, title=PANEL_TITLE)
+    else:
+        emit("open-url", url=url, title=PANEL_TITLE)
     log(
         f"打开文本面板：{path.name}（{ENCODING_LABELS.get(encoding_key, encoding_key)}，"
         f"{len(text)} 字符，{len(raw)} 字节，{'Markdown' if is_markdown(path) else ('已知文本' if known_text else '探测为文本')}，"
@@ -567,15 +580,24 @@ def show_formats() -> None:
 
 def show_about() -> None:
     toast(
-        f"文本查看与编辑 v{VERSION}（AM-MD-EDITOR）· AssetManager 官方插件：查看 / 编辑当前素材文本，"
-        "Markdown 带渲染预览，Ctrl+S 原子写回原文件并保留原编码（UTF-8 / UTF-8 BOM / UTF-16 / GBK）；"
-        "不申请任何 API 权限，不联网，只读写你右键打开的那一个文件。"
+        f"文本查看与编辑 v{VERSION}（AM-MD-EDITOR）· AssetManager 官方插件：双击文本素材（或右键 → 查看 / 编辑文本）"
+        "在应用内查看窗口里查看 / 编辑当前文本，Markdown 带渲染预览，Ctrl+S 原子写回原文件并保留原编码"
+        "（UTF-8 / UTF-8 BOM / UTF-16 / GBK）；不申请任何 API 权限，不联网，只读写你打开的那一个文件。"
     )
 
 
 # ── 主循环 ──────────────────────────────────────────────────────────────────
 
 def handle_invoke(hook: str, payload: Dict[str, Any]) -> None:
+    if hook == "open":
+        # AM-0055：宿主双击素材触发 —— 与右键同一条打开逻辑，但用 panel 消息回给查看窗口
+        asset = payload.get("asset")
+        request_id = str(payload.get("requestId") or "").strip()
+        if not isinstance(asset, dict):
+            _fail("素材信息缺失，打不开文本面板。", request_id)
+            return
+        handle_open_asset(asset, request_id=request_id)
+        return
     if hook != "context-menu":
         log(f"忽略未处理的 hook：{hook or '(空)'}")
         return
