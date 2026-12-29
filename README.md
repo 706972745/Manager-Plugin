@@ -74,7 +74,12 @@ AssetManager 插件开发规范：[docs/plugins.md](https://github.com/706972745
 
 | 插件 | 版本 | 说明 | 下载 |
 |---|---|---|---|
-| [文本查看与编辑](AM-MD-EDITOR/) | 1.0.0 | AssetManager 官方插件。素材右键 →「插件 › 查看 / 编辑文本」打开应用内文本面板：**查看与修改所有文本文件**（`.md` / `.txt` / `.json` / `.yaml` / `.py` / `.js` / `.css` / `.html` / `.log` …），Markdown 带渲染预览（标题、粗斜体、删除线、代码块、行内代码、列表、引用、链接、表格、分隔线；自带轻量渲染器、先转义防 XSS、不加载外链图片）。`Ctrl+S` **原子写回原文件**并**保留原编码**（UTF-8 / UTF-8 BOM / UTF-16 LE / UTF-16 BE / GBK）与换行风格；有只读开关与未保存提醒。`permissions: []`：不调本地 API、不联网，只读写本次右键打开的那一个文件；面板服务只监听 `127.0.0.1` 随机端口 + 一次性 token（重开即轮换）。二进制文件拒绝、上限 8 MB。纯标准库、零第三方依赖。需要 AssetManager **插件系统 M1+** | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/AM-MD-EDITOR.zip) |
+| [文本查看与编辑](AM-MD-EDITOR/) | 1.1.0 | AssetManager 官方插件（需 AssetManager 0.8.6+ 才支持**双击在查看窗口内嵌**；旧版仍可用右键）。双击文本素材或素材右键 →「插件 › 查看 / 编辑文本」打开应用内文本面板：**查看与修改所有文本文件**（`.md` / `.txt` / `.json` / `.yaml` / `.py` / `.js` / `.css` / `.html` / `.log` …），Markdown 带渲染预览（标题、粗斜体、删除线、代码块、行内代码、列表、引用、链接、表格、分隔线；自带轻量渲染器、先转义防 XSS、不加载外链图片）。`Ctrl+S` **原子写回原文件**并**保留原编码**（UTF-8 / UTF-8 BOM / UTF-16 LE / UTF-16 BE / GBK）与换行风格；有只读开关与未保存提醒。`permissions: []`：不调本地 API、不联网，只读写本次右键打开的那一个文件；面板服务只监听 `127.0.0.1` 随机端口 + 一次性 token（重开即轮换）。二进制文件拒绝、上限 8 MB。纯标准库、零第三方依赖。需要 AssetManager **插件系统 M1+** | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/AM-MD-EDITOR.zip) |
+| [CorelDRAW 缩略图](AM-CDR-THUMB/) | 1.0.0 | AssetManager 官方**缩略图兼容插件**（一个后缀一个插件：`cdr`）。`bindings.thumb: ["cdr"]`：宿主内置/系统缩略图链路失败后调 `thumb` hook；CDR X4+ 从 ZIP 容器取 `preview.png` / `thumbnail.*`，老版 RIFF 取 `prev` 预览块（DIB 自动套 BMP 头），兜底扫描内嵌 PNG/JPEG。纯标准库、不联网、只读源文件。需要 AssetManager **0.8.6+** | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/AM-CDR-THUMB.zip) |
+| [Illustrator 缩略图](AM-AI-THUMB/) | 1.0.0 | AssetManager 官方**缩略图兼容插件**（`ai`）。PDF 兼容型 `.ai` 抽内嵌图片（`DCTDecode` JPEG / `FlateDecode` 8 位 RGB·Gray·CMYK 转 PNG，取面积最大）；EPS 型读 `%%BeginPreview` EPSI 预览（1 位 / 8 位灰度）；兜底扫内嵌 JPEG/PNG。纯矢量、无内嵌位图的 AI 会如实失败（不伪造）。纯标准库、不联网。需要 AssetManager **0.8.6+** | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/AM-AI-THUMB.zip) |
+| [Photoshop 缩略图](AM-PSD-THUMB/) | 1.0.0 | AssetManager 官方**缩略图兼容插件**（`psd`，即 PS 源文件）。直接读 PSD「图像资源」里内嵌的缩略图（ID 1036 / 1033）：`format=1` JPEG 原样交回、`format=0` 原始 RGB 转 PNG，兜底扫内嵌 JPEG；不解码整张合成图。PSB（大文档）暂不支持。纯标准库、不联网。需要 AssetManager **0.8.6+** | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/AM-PSD-THUMB.zip) |
+| [KeyShot 缩略图](AM-KSP-THUMB/) | 1.0.0 | AssetManager 官方**缩略图兼容插件**（`ksp`）。`.ksp` 是 ZIP 场景包：优先取名字带 `thumb/preview/snapshot` 的图片，否则取根目录或非材质目录下最大图片（跳过 `Textures/` `Environments/` `Materials/` 贴图）；非 ZIP 包兜底扫内嵌 PNG/JPEG。纯标准库、不联网。需要 AssetManager **0.8.6+** | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/AM-KSP-THUMB.zip) |
+| [STEP 缩略图](AM-STP-THUMB/) | 1.0.0 | AssetManager 官方**缩略图兼容插件**（`stp`）。纯 Python 解析 STEP（ISO 10303-21）BREP：`CARTESIAN_POINT` / `VERTEX_POINT` / `EDGE_CURVE`，圆弧边按 `CIRCLE` 真实采样；等轴测投影 + 2 倍超采样画线 → 浅底深线正方形 PNG 线框图。不依赖 CAD 内核或第三方库，不联网。需要 AssetManager **0.8.6+** | [ZIP](https://github.com/706972745/Manager-Plugin/releases/latest/download/AM-STP-THUMB.zip) |
 
 ### 运行环境总览（下载前先看）
 
@@ -95,7 +100,7 @@ AssetManager 插件开发规范：[docs/plugins.md](https://github.com/706972745
 > 还需在浏览器登录对应 GitHub 账号验证，下载字体不需要验证。
 >
 > 📖 每个插件目录里都有自己的**详细教程**（菜单用法、依赖、自检与卸载）：
-> [示例文本导出](FM-FONT-SPEC/) · [字体使用统计](FM-FONT-STAT/) · [字体套用](FM-FONT-APPLY/) · [字体库同步](FM-FONT-SYNC/) · [模板](FM-DEMO-HELLO/) · [文本查看与编辑（AssetManager）](AM-MD-EDITOR/)
+> [示例文本导出](FM-FONT-SPEC/) · [字体使用统计](FM-FONT-STAT/) · [字体套用](FM-FONT-APPLY/) · [字体库同步](FM-FONT-SYNC/) · [模板](FM-DEMO-HELLO/) · [文本查看与编辑（AssetManager）](AM-MD-EDITOR/) · [缩略图兼容插件（AssetManager）](AM-CDR-THUMB/) [AI](AM-AI-THUMB/) [PSD](AM-PSD-THUMB/) [KSP](AM-KSP-THUMB/) [STP](AM-STP-THUMB/)
 
 > 每个版本的变更（也是发布页正文的来源）记在 [CHANGELOG.md](CHANGELOG.md)；
 > 发布页的插件表与版本由 CI 从各插件 `plugin.json` 读取，不会和仓库脱节。

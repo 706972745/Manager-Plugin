@@ -1,0 +1,31 @@
+{
+  "id": "AM-CDR-THUMB",
+  "name": "CorelDRAW 缩略图",
+  "version": "1.0.0",
+  "apiLevel": 1,
+  "entry": "main.py",
+  "interpreter": "python",
+  "requirements": {
+    "runtime": "Python 3.10+",
+    "libraries": [],
+    "system": [],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "note": "纯 Python 标准库、不自带解释器：需要 AssetManager「设置 → 插件 → 运行时管理」下载的 Python，或系统已装的 Python 3.10+。"
+  },
+  "summary": "为 .cdr（CorelDRAW）源文件出缩略图：自动提取文件内嵌的预览图",
+  "description": "AssetManager 官方缩略图兼容插件（一个后缀一个插件：cdr）。宿主内置/系统缩略图链路出不了图时，通过 bindings.thumb 找到本插件：CDR X4+ 的 ZIP 容器里取 preview.png / thumbnail.*（PNG/JPEG 直接交回）；老版本 RIFF 取 preview 块（DIB 自动套 14 字节 BMP 头）；再兜底扫描文件里内嵌的 PNG/JPEG。只读源文件、不联网、纯 Python 标准库。",
+  "permissions": [],
+  "hooks": [
+    "init",
+    "thumb"
+  ],
+  "bindings": {
+    "thumb": [
+      "cdr"
+    ]
+  }
+}

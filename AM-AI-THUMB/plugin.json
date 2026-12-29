@@ -1,0 +1,31 @@
+{
+  "id": "AM-AI-THUMB",
+  "name": "Illustrator 缩略图",
+  "version": "1.0.0",
+  "apiLevel": 1,
+  "entry": "main.py",
+  "interpreter": "python",
+  "requirements": {
+    "runtime": "Python 3.10+",
+    "libraries": [],
+    "system": [],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "note": "纯 Python 标准库、不自带解释器：需要 AssetManager「设置 → 插件 → 运行时管理」下载的 Python，或系统已装的 Python 3.10+。"
+  },
+  "summary": "为 .ai（Adobe Illustrator）源文件出缩略图：PDF 兼容型抽内嵌图片、EPS 型读 EPSI 预览",
+  "description": "AssetManager 官方缩略图兼容插件（一个后缀一个插件：ai）。PDF 兼容型 .ai 扫描图片对象：DCTDecode（JPEG）直接交回，FlateDecode 的 8 位 RGB/Gray/CMYK 原始像素解压转 PNG；EPS 型 .ai 读 %%BeginPreview 的 EPSI 预览（1 位黑白 / 8 位灰度）转 PNG；再兜底找内嵌 JPEG/PNG 块。纯矢量的 AI 没有内嵌位图时会如实失败（不伪造预览）。纯 Python 标准库、不联网。",
+  "permissions": [],
+  "hooks": [
+    "init",
+    "thumb"
+  ],
+  "bindings": {
+    "thumb": [
+      "ai"
+    ]
+  }
+}

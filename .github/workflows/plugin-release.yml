@@ -21,6 +21,7 @@ on:
       - "FM-FONT-SPEC/**"
       - "FM-DEMO-HELLO/**"
       - "AM-MD-EDITOR/**"
+      - "AM-*-THUMB/**"
       - "CHANGELOG.md"
       - ".github/workflows/plugin-release.yml"
       - ".github/package_plugin.py"

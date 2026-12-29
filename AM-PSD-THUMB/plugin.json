@@ -1,0 +1,31 @@
+{
+  "id": "AM-PSD-THUMB",
+  "name": "Photoshop 缩略图",
+  "version": "1.0.0",
+  "apiLevel": 1,
+  "entry": "main.py",
+  "interpreter": "python",
+  "requirements": {
+    "runtime": "Python 3.10+",
+    "libraries": [],
+    "system": [],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "note": "纯 Python 标准库、不自带解释器：需要 AssetManager「设置 → 插件 → 运行时管理」下载的 Python，或系统已装的 Python 3.10+。"
+  },
+  "summary": "为 .psd（Adobe Photoshop）源文件出缩略图：读文件内嵌的图像资源缩略图",
+  "description": "AssetManager 官方缩略图兼容插件（一个后缀一个插件：psd，即常说的 PS 源文件）。解析 PSD 的 8BPS 头与「图像资源」段，读取资源 ID 1036 / 1033 的内嵌缩略图：format=1 的 JPEG 原样交回，format=0 的原始 RGB 转 PNG；再兜底扫描内嵌 JPEG。不解码整张合成图、速度快。纯 Python 标准库、不联网。",
+  "permissions": [],
+  "hooks": [
+    "init",
+    "thumb"
+  ],
+  "bindings": {
+    "thumb": [
+      "psd"
+    ]
+  }
+}

@@ -9,6 +9,19 @@
 自动生成（见 `.github/workflows/plugin-release.yml` 的「同步发布说明」），
 所以改插件版本时请同步在这里补一条，别只改 `plugin.json`。
 
+## 2026-12-29
+
+### 新增（AM-0057 · 五个缩略图兼容插件 + 文本插件 1.1.0 发版）
+
+- **五个缩略图兼容插件**（需 AssetManager 0.8.6+，按「一个后缀一个插件」各自声明 `bindings.thumb`，纯 Python 标准库）：
+  - `AM-CDR-THUMB`（`cdr`）—— CDR X4+ ZIP 容器取内嵌预览图；老版 RIFF 取 `prev` 块（DIB 自动套 BMP 头）；兜底扫描内嵌 PNG/JPEG；
+  - `AM-AI-THUMB`（`ai`）—— PDF 兼容型抽 `/Subtype /Image` 图片对象（`DCTDecode` JPEG 直接交回、`FlateDecode` 8 位 RGB/Gray/CMYK 转 PNG）；EPS 型读 `%%BeginPreview` EPSI 预览；纯矢量无位图时如实失败；
+  - `AM-PSD-THUMB`（`psd`）—— 读 PSD 图像资源 1036/1033 内嵌缩略图（JPEG 交回 / 原始 RGB 转 PNG），不解码整图；PSB 暂不支持；
+  - `AM-KSP-THUMB`（`ksp`）—— KeyShot ZIP 场景包找命名预览图（否则非材质目录最大小图，跳过贴图目录）；兜底扫内嵌 PNG/JPEG；
+  - `AM-STP-THUMB`（`stp`）—— 解析 STEP BREP（`CARTESIAN_POINT` / `VERTEX_POINT` / `EDGE_CURVE`，圆弧边按 `CIRCLE` 采样），等轴测投影 + 2 倍超采样渲染浅底深线正方形 PNG 线框。
+- 每个插件目录内含 `tests/test_plugin.py`（按宿主 stdio 协议端到端跑）。
+- 发布页说明表格与 `official` 清单同步（`Manager-Workshop/official.json` 官方区新增 5 条）。
+
 ## 2026-12-28
 
 ### 新增（AM-MD-EDITOR 1.1.0 · 双击在查看窗口打开 + 绑定宿主交互）

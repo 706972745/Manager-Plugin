@@ -1,0 +1,31 @@
+{
+  "id": "AM-STP-THUMB",
+  "name": "STEP 缩略图",
+  "version": "1.0.0",
+  "apiLevel": 1,
+  "entry": "main.py",
+  "interpreter": "python",
+  "requirements": {
+    "runtime": "Python 3.10+",
+    "libraries": [],
+    "system": [],
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "note": "纯 Python 标准库、不自带解释器：需要 AssetManager「设置 → 插件 → 运行时管理」下载的 Python，或系统已装的 Python 3.10+。"
+  },
+  "summary": "为 .stp（STEP）三维模型出缩略图：解析 BREP 边线并渲染等轴测线框图",
+  "description": "AssetManager 官方缩略图兼容插件（一个后缀一个插件：stp）。纯 Python 解析 STEP（ISO 10303-21）实体：CARTESIAN_POINT / VERTEX_POINT / EDGE_CURVE，圆弧边按 CIRCLE + AXIS2_PLACEMENT_3D 真实采样；等轴测投影 + 2 倍超采样画线 + 盒式下采样，输出正方形 PNG 线框图（浅底深线）。不依赖任何 CAD 内核或第三方库。",
+  "permissions": [],
+  "hooks": [
+    "init",
+    "thumb"
+  ],
+  "bindings": {
+    "thumb": [
+      "stp"
+    ]
+  }
+}

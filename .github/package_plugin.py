@@ -12,6 +12,7 @@
 - `FM-FONT-APPLY.zip`        同上
 - `FM-DEMO-HELLO.zip`        模板（无 runtime），给写插件的人当起点
 - `AM-MD-EDITOR.zip`         AssetManager 官方插件（整个目录：plugin.json / main.py / ui.html / README.md，无 runtime）
+- `AM-{CDR,AI,PSD,KSP,STP}-THUMB.zip`  AssetManager 官方缩略图兼容插件（一个后缀一个插件，纯标准库，无 runtime）
 
 **资产名 = 插件 ID**（2026-11-26 起）：这个仓库与 AssetManager 的官方件共用，
 前缀就是软件编号（`FM` = FontManager、`AM` = AssetManager），下载链接一眼能看出
@@ -42,7 +43,11 @@ FONT_SYNC_CODE = ["plugin.json", "main.py", "panel.py", "panel.html", "gh.py", "
 
 # 其它插件「整目录」打包：自带 runtime/，用户解压后直接是一个文件夹
 # AM-* 是 AssetManager 官方件（同样整目录打包，产出 AM-<...>.zip，顶层目录 <ID>/）
-FULL_DIR_PLUGINS = ["FM-FONT-APPLY", "FM-FONT-STAT", "FM-FONT-SPEC", "FM-DEMO-HELLO", "AM-MD-EDITOR"]
+FULL_DIR_PLUGINS = [
+    "FM-FONT-APPLY", "FM-FONT-STAT", "FM-FONT-SPEC", "FM-DEMO-HELLO", "AM-MD-EDITOR",
+    # AM-0057：按扩展名一插件的缩略图兼容插件（AssetManager 0.8.6+，bindings.thumb）
+    "AM-CDR-THUMB", "AM-AI-THUMB", "AM-PSD-THUMB", "AM-KSP-THUMB", "AM-STP-THUMB",
+]
 
 # 打包时一律跳过的东西（本地跑过就会有，进包只会变大）
 SKIP_DIRS = {"__pycache__", ".git", "dist", ".pytest_cache"}
@@ -224,6 +229,7 @@ def write_release_notes(downloads):
         "> `FM-FONT-SYNC-full.zip` 是带测试的调试包（**不含 runtime**），普通使用装 `FM-FONT-SYNC-<版本>.zip`。",
         "> `FM-DEMO-HELLO.zip` 是给插件作者的最小模板，需要软件或系统提供 Python。",
         "> `AM-MD-EDITOR.zip` 是 AssetManager 官方文本插件（`.md` 渲染预览 + 全文本查看 / 编辑，零第三方依赖，需要 Python 3.10+）。",
+        "> `AM-{CDR,AI,PSD,KSP,STP}-THUMB.zip` 是 AssetManager 官方缩略图兼容插件（CorelDRAW `.cdr` / Illustrator `.ai` / Photoshop `.psd` / KeyShot `.ksp` / STEP `.stp`，每个后缀一个插件，零第三方依赖，需要 AssetManager 0.8.6+ 与 Python 3.10+）。",
         "> 令牌不会存在插件里：`FM-FONT-SYNC` 把它交给 Windows 凭据管理器保管（凭据名沿用 `FontManager/font-sync/vault`，改名不会让老用户重新登录），上传与复制令牌还需在浏览器登录对应 GitHub 账号验证。",
         "",
     ]
